@@ -1,0 +1,36 @@
+{
+  "name": "dsh-esp32-s3",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lightweight ESP32-S3 development-board assistant for DeepSeek Harness: env doctor tool/command, Python sidecar, and an embedded hardware skill on top of the LuYanFCP/dsh-kicad base. No frontend UI.",
+  "type": "module",
+  "exports": {
+    ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "assets",
+    "python",
+    "sidecar",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "doctor:standalone": "node -e \"import('./lib/plugins/env-doctor.js').then(async m => console.log(JSON.stringify(await m.runEnvDoctor(), null, 2)))\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

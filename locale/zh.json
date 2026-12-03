@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ESP32-S3 开发板工具集",
+    "description": "基于 LuYanFCP/dsh-kicad 底座的 ESP32-S3 开发板本地离线工具集。能力：/esp32s3-doctor 命令（或 esp32s3_check_env 工具）返回结构化 JSON 环境体检——dsh-kicad 底座状态、Python/uv/esptool/PlatformIO（或 ESP-IDF）、PyPI/npm/乐鑫镜像连通性，缺失项只给当前系统的修复命令；esp32s3_query_whitelist 按类别/关键词检索精选离线器件清单（嘉立创基础库：模组、USB-C、LDO/Buck、ESD、0603 阻容、WS2812B、I2C 传感器，含 LCSC 置信度标注）；esp32s3_init_workspace 初始化干净的 KiCad 工程骨架（嘉立创双面板 DFM 规则、交 dsh-kicad 校验的 design-checks.json 断言、esp32s3-board.json GPIO 台账），绝不覆盖已有文件。限制：全程本地离线——不装工具、不改系统环境、不覆盖删除文件、不自行写 KiCad 内容；所有 KiCad 读写与 ERC/DRC 均属于 dsh-kicad 底座。关闭插件后上述命令、五个工具与 esp32s3-hardware-design 技能将不再提供。"
+  }
+}

@@ -1,0 +1,57 @@
+(kicad_pcb
+  (version 20240108)
+  (generator "pcbnew")
+  (generator_version "8.0")
+  (general
+    (thickness 1.6)
+  )
+  (paper "A4")
+  (layers
+    (0 "F.Cu" signal)
+    (31 "B.Cu" signal)
+    (44 "Edge.Cuts" user)
+    (49 "F.Fab" user)
+  )
+  (net 0 "")
+  (net 1 "GND")
+  (net 2 "USB_D-")
+  (footprint "RF_Module:ESP32-S3-WROOM-1"
+    (layer "F.Cu")
+    (at 100 100 0)
+    (property "Reference" "U1"
+      (at 0 -14 0)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15)))
+    )
+    (property "Value" "ESP32-S3-WROOM-1-N16R8"
+      (at 0 14 0)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15)))
+    )
+    (pad "1" smd rect (at -8 11.6) (size 1.5 0.9) (layers "F.Cu" "F.Paste" "F.Mask") (net 1 "GND"))
+    (pad "13" smd rect (at 8 0) (size 1.5 0.9) (layers "F.Cu" "F.Paste" "F.Mask") (net 2 "USB_D-"))
+  )
+  (footprint "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+    (layer "F.Cu")
+    (at 100 130 0)
+    (property "Reference" "J1"
+      (at 0 -6 0)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15)))
+    )
+    (property "Value" "TYPE-C-31-M-12"
+      (at 0 6 0)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15)))
+    )
+    (pad "A1" thru_hole circle (at -4 0) (size 1 1) (drill 0.6) (layers "*.Cu" "*.Mask") (net 1 "GND"))
+  )
+  (segment (start 80 80) (end 90 90) (width 0.25) (layer "F.Cu") (net 1))
+  (segment (start 60 100) (end 80 100) (width 0.25) (layer "B.Cu") (net 1))
+  (via (at 70 70) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net 1))
+  (zone (net 1) (net_name "GND") (layer "B.Cu")
+    (polygon
+      (pts (xy 50 50) (xy 80 50) (xy 80 80) (xy 50 80))
+    )
+  )
+)

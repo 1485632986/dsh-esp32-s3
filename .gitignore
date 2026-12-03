@@ -1,0 +1,23 @@
+# --- Node / 插件构建 ---
+node_modules/
+# lib/ 故意提交：克隆即可直接安装插件，无需本地构建（修改 src 后请重新 build 并提交）
+
+# --- Python 侧车 ---
+python/.venv/
+python/tests/.tmp/
+python/**/__pycache__/
+python/.pytest_cache/
+python/pip-unpack-*/
+python/pip-metadata-*/
+*.pyc
+*.whl
+
+# --- 编辑器 / 系统 ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# --- 本地探针 / 临时产物 ---
+.probe/
+*.log

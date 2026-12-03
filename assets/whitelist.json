@@ -1,0 +1,528 @@
+{
+  "schema": "esp32s3-whitelist/1",
+  "updated": "2026-12-03",
+  "notice": "离线精选清单：lcsc 编号为离线索引，必须按 lcsc_confidence 在嘉立创下单前用 MPN 核对（medium 必核，low 强烈建议核对）。kicad_symbol/kicad_footprint 为 KiCad 8 官方库命名；custom 表示需自建或由 dsh-kicad 底座提供。",
+  "components": [
+    {
+      "id": "esp32s3-wroom-1-n8r2",
+      "category": "module",
+      "mpn": "ESP32-S3-WROOM-1-N8R2",
+      "lcsc": "C2913202",
+      "lcsc_confidence": "low",
+      "kicad_symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "kicad_footprint": "RF_Module:ESP32-S3-WROOM-1",
+      "key_specs": {
+        "flash": "8MB",
+        "psram": "2MB octal",
+        "wireless": "Wi-Fi 6 + BLE 5",
+        "supply": "3.0~3.6V，峰值电流约 350mA（TX）",
+        "pins": "GPIO26-32 接内部 Flash；GPIO33-37 被 octal PSRAM 占用"
+      },
+      "role": "主控模组（默认推荐）"
+    },
+    {
+      "id": "esp32s3-wroom-1-n16r8",
+      "category": "module",
+      "mpn": "ESP32-S3-WROOM-1-N16R8",
+      "lcsc": "C2913202",
+      "lcsc_confidence": "low",
+      "kicad_symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "kicad_footprint": "RF_Module:ESP32-S3-WROOM-1",
+      "key_specs": {
+        "flash": "16MB",
+        "psram": "8MB octal",
+        "wireless": "Wi-Fi 6 + BLE 5",
+        "supply": "3.0~3.6V，峰值电流约 350mA（TX）",
+        "pins": "GPIO26-32 接内部 Flash；GPIO33-37 被 octal PSRAM 占用"
+      },
+      "role": "主控模组（大容量变体）"
+    },
+    {
+      "id": "usb-c-16p-receptacle",
+      "category": "connector",
+      "mpn": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Connector:USB_C_Receptacle_USB2.0_16P",
+      "kicad_footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+      "key_specs": {
+        "rating": "5V/3A",
+        "pins": "16P（USB2.0 + CC1/CC2 + VBUS×4 + GND×4）",
+        "mount": "贴片 + 通孔固定脚",
+        "design_note": "CC1/CC2 各接 5.1kΩ 下拉（UFP 识别）"
+      },
+      "role": "供电 + USB 数据（原生 USB-JTAG/Serial）"
+    },
+    {
+      "id": "ap2112k-3-3",
+      "category": "power",
+      "mpn": "AP2112K-3.3TRG1",
+      "lcsc": "C51118",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Regulator_Linear:AP2112K-3.3",
+      "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "key_specs": {
+        "rated_current": "600mA",
+        "dropout": "250mV@600mA",
+        "input": "2.5~6V",
+        "pins": "1=VIN 2=GND 3=EN 4=NC/BYP 5=VOUT",
+        "design_note": "输入/输出各 10uF 陶瓷电容；EN 接 VIN 或上拉"
+      },
+      "role": "3.3V LDO（简单低成本方案）"
+    },
+    {
+      "id": "sy8089-3-3",
+      "category": "power",
+      "mpn": "SY8089AAAC",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Regulator_Switching:SY8089",
+      "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "key_specs": {
+        "rated_current": "2A",
+        "input": "2.5~5.5V",
+        "switching": "1.5MHz",
+        "pins": "1=EN 2=GND 3=SW 4=VIN 5=FB",
+        "design_note": "需 2.2uH 功率电感 + 22uF 输出电容；FB 固定 3.3V 版本按 datasheet 典型电路"
+      },
+      "role": "3.3V Buck（高效率/大电流方案）"
+    },
+    {
+      "id": "ams1117-3-3",
+      "category": "power",
+      "mpn": "AMS1117-3.3",
+      "lcsc": "C6186",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Regulator_Linear:AMS1117-3.3",
+      "kicad_footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "key_specs": {
+        "rated_current": "1A",
+        "dropout": "1.1V@1A",
+        "input": "4.5~12V",
+        "design_note": "压差大，5V USB 输入时效率低；备选件"
+      },
+      "role": "3.3V LDO（备选，非首选）"
+    },
+    {
+      "id": "inductor-2r2h-power",
+      "category": "inductor",
+      "mpn": "SWPA3015S2R2NT",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:L",
+      "kicad_footprint": "Inductor_SMD:L_Alpha-SWPA3015S",
+      "key_specs": {
+        "inductance": "2.2uH",
+        "rated_current": "约 2.4A（sat）",
+        "size": "3.0x3.0x1.5mm",
+        "design_note": "SY8089 典型应用电感；DCR 尽量小"
+      },
+      "role": "Buck 功率电感（配 SY8089）"
+    },
+    {
+      "id": "usblc6-2sc6",
+      "category": "protection",
+      "mpn": "USBLC6-2SC6",
+      "lcsc": "C7519",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Power_Protection:USBLC6-2SC6",
+      "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-6",
+      "key_specs": {
+        "channels": "2（D+/D-）",
+        "clamp": "5V 单向 ESD",
+        "capacitance": "3.5pF（USB2.0 兼容）",
+        "design_note": "靠近 USB-C 连接器放置，GND 引脚就近过孔"
+      },
+      "role": "USB 数据线 ESD 保护"
+    },
+    {
+      "id": "tvs-vbus-5v",
+      "category": "protection",
+      "mpn": "SMBJ5.0A",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:D_TVS",
+      "kicad_footprint": "Diode_SMD:D_SMB",
+      "key_specs": {
+        "standoff": "5V",
+        "power": "600W peak",
+        "design_note": "VBUS 输入端浪涌保护；可选件"
+      },
+      "role": "VBUS 浪涌保护（可选）"
+    },
+    {
+      "id": "schottky-ss14",
+      "category": "semiconductor",
+      "mpn": "SS14",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:D_Schottky",
+      "kicad_footprint": "Diode_SMD:D_SMA",
+      "key_specs": {
+        "rating": "1A/40V",
+        "forward": "0.5V@1A",
+        "design_note": "VBUS 反接保护（可选）"
+      },
+      "role": "VBUS 反接保护（可选）"
+    },
+    {
+      "id": "nmos-ao3400a",
+      "category": "semiconductor",
+      "mpn": "AO3400A",
+      "lcsc": "C20917",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Device:Q_NMOS_GSD",
+      "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-3",
+      "key_specs": {
+        "rating": "30V/5.7A",
+        "vgs_th": "0.5~1.4V",
+        "rds_on": "28mΩ@4.5V",
+        "design_note": "GPIO 电平直驱可作负载开关/外设电源通断"
+      },
+      "role": "负载开关/通用 NMOS"
+    },
+    {
+      "id": "r-0603-5k1",
+      "category": "resistor",
+      "mpn": "0603WAF5101T5E",
+      "lcsc": "C25905",
+      "lcsc_confidence": "low",
+      "kicad_symbol": "Device:R",
+      "kicad_footprint": "Resistor_SMD:R_0603_1608Metric",
+      "key_specs": {
+        "value": "5.1kΩ",
+        "tolerance": "1%",
+        "power": "0.1W",
+        "design_note": "USB-C CC1/CC2 下拉（必须 5.1kΩ）"
+      },
+      "role": "USB-C CC 下拉"
+    },
+    {
+      "id": "r-0603-10k",
+      "category": "resistor",
+      "mpn": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Device:R",
+      "kicad_footprint": "Resistor_SMD:R_0603_1608Metric",
+      "key_specs": {
+        "value": "10kΩ",
+        "tolerance": "1%",
+        "power": "0.1W",
+        "design_note": "EN 上拉（配 1uF 延时电容）；GPIO0 上拉；I2C 上拉可选"
+      },
+      "role": "EN/BOOT 上拉"
+    },
+    {
+      "id": "r-0603-4k7",
+      "category": "resistor",
+      "mpn": "0603WAF4701T5E",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:R",
+      "kicad_footprint": "Resistor_SMD:R_0603_1608Metric",
+      "key_specs": {
+        "value": "4.7kΩ",
+        "tolerance": "1%",
+        "power": "0.1W",
+        "design_note": "I2C SDA/SCL 上拉（100kHz~400kHz）"
+      },
+      "role": "I2C 上拉"
+    },
+    {
+      "id": "r-0603-1k",
+      "category": "resistor",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Device:R",
+      "kicad_footprint": "Resistor_SMD:R_0603_1608Metric",
+      "key_specs": {
+        "value": "1kΩ",
+        "tolerance": "1%",
+        "power": "0.1W",
+        "design_note": "LED 限流：(3.3-1.8)/1k ≈ 1.5mA，绿色/红色指示灯够亮"
+      },
+      "role": "LED 限流"
+    },
+    {
+      "id": "r-0603-100r",
+      "category": "resistor",
+      "mpn": "0603WAF1000T5E",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:R",
+      "kicad_footprint": "Resistor_SMD:R_0603_1608Metric",
+      "key_specs": {
+        "value": "100Ω",
+        "tolerance": "1%",
+        "power": "0.1W",
+        "design_note": "WS2812B 数据线串联阻尼（可选）"
+      },
+      "role": "信号串联/阻尼"
+    },
+    {
+      "id": "r-0603-0r",
+      "category": "resistor",
+      "mpn": "0603WAF0000T5E",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:R",
+      "kicad_footprint": "Resistor_SMD:R_0603_1608Metric",
+      "key_specs": {
+        "value": "0Ω",
+        "tolerance": "jumper",
+        "power": "0.1W",
+        "design_note": "跳线/电流测量点"
+      },
+      "role": "跳线"
+    },
+    {
+      "id": "c-0603-100nf",
+      "category": "capacitor",
+      "mpn": "CL10B104KB8NNNC",
+      "lcsc": "C14663",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Device:C",
+      "kicad_footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "key_specs": {
+        "value": "100nF",
+        "dielectric": "X7R",
+        "voltage": "50V",
+        "design_note": "模组 3V3 引脚去耦（紧贴引脚）；IC 通用去耦"
+      },
+      "role": "去耦"
+    },
+    {
+      "id": "c-0603-1uf",
+      "category": "capacitor",
+      "mpn": "CL10A105KB8NNNC",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:C",
+      "kicad_footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "key_specs": {
+        "value": "1uF",
+        "dielectric": "X5R",
+        "voltage": "50V",
+        "design_note": "EN 延时电容（配 10kΩ 上拉，RC≈10ms）"
+      },
+      "role": "EN 延时电容"
+    },
+    {
+      "id": "c-0603-4r7uf",
+      "category": "capacitor",
+      "mpn": "CL10A475KP8NNNC",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:C",
+      "kicad_footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "key_specs": {
+        "value": "4.7uF",
+        "dielectric": "X5R",
+        "voltage": "10V",
+        "design_note": "LDO 输入滤波"
+      },
+      "role": "电源滤波"
+    },
+    {
+      "id": "c-0603-10uf",
+      "category": "capacitor",
+      "mpn": "CL10A106KP8NNNC",
+      "lcsc": "C19702",
+      "lcsc_confidence": "medium",
+      "kicad_symbol": "Device:C",
+      "kicad_footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "key_specs": {
+        "value": "10uF",
+        "dielectric": "X5R",
+        "voltage": "10V",
+        "design_note": "LDO/Buck 输入输出储能（AP2112K 要求输入输出各 10uF）"
+      },
+      "role": "电源储能"
+    },
+    {
+      "id": "c-0603-22uf",
+      "category": "capacitor",
+      "mpn": "CL10A226MP8NNNC",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:C",
+      "kicad_footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "key_specs": {
+        "value": "22uF",
+        "dielectric": "X5R",
+        "voltage": "10V",
+        "design_note": "Buck 输出电容（SY8089 典型电路）"
+      },
+      "role": "Buck 输出电容"
+    },
+    {
+      "id": "switch-tactile-6x6",
+      "category": "switch",
+      "mpn": "TS-1187A-B-A-B",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Switch:SW_Push",
+      "kicad_footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+      "key_specs": {
+        "type": "常开轻触",
+        "rating": "12V/50mA",
+        "life": "10 万次",
+        "design_note": "BOOT(GPIO0→GND) 与 EN(RST→GND) 各一颗；封装下单前核对"
+      },
+      "role": "BOOT / 复位按键"
+    },
+    {
+      "id": "led-0603-red",
+      "category": "led",
+      "mpn": "19-217/R6C-AL1M2VY/3T",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:LED",
+      "kicad_footprint": "LED_SMD:LED_0603_1608Metric",
+      "key_specs": {
+        "vf": "1.8~2.2V",
+        "if": "20mA max，指示用 1~2mA",
+        "design_note": "限流电阻 1kΩ（约 1.5mA）"
+      },
+      "role": "电源/状态指示灯（红）"
+    },
+    {
+      "id": "led-0603-green",
+      "category": "led",
+      "mpn": "19-217/G7C-AL1M2VY/3T",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:LED",
+      "kicad_footprint": "LED_SMD:LED_0603_1608Metric",
+      "key_specs": {
+        "vf": "1.9~2.4V",
+        "if": "20mA max，指示用 1~2mA",
+        "design_note": "限流电阻 1kΩ（约 1.3mA）"
+      },
+      "role": "用户指示灯（绿）"
+    },
+    {
+      "id": "ws2812b",
+      "category": "rgb-led",
+      "mpn": "WS2812B-B",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "LED:WS2812B",
+      "kicad_footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+      "key_specs": {
+        "supply": "3.5~5.3V（5V 供电时数据高电平 ≥0.7VDD，3.3V 驱动建议电平转换或 5V 供电+100Ω 串联）",
+        "current": "约 50mA/颗全白",
+        "design_note": "数据脚建议 100Ω 串联阻尼；就近 100nF 去耦"
+      },
+      "role": "可寻址 RGB 灯"
+    },
+    {
+      "id": "bme280",
+      "category": "sensor",
+      "mpn": "BME280",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Sensor:BME280",
+      "kicad_footprint": "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering",
+      "key_specs": {
+        "interface": "I2C（0x76/0x77）/SPI",
+        "measure": "温度 ±1°C / 湿度 ±3%RH / 气压 ±1hPa",
+        "supply": "1.71~3.6V",
+        "design_note": "SDO 接地选 0x76；I2C 上拉 4.7kΩ"
+      },
+      "role": "温湿度气压传感器"
+    },
+    {
+      "id": "sht40",
+      "category": "sensor",
+      "mpn": "SHT40-AD1B",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Sensor:SHT4x",
+      "kicad_footprint": "custom:DFN-4-1.5x1.5mm",
+      "key_specs": {
+        "interface": "I2C（0x44）",
+        "measure": "温度 ±0.2°C / 湿度 ±1.8%RH",
+        "supply": "1.08~3.6V",
+        "design_note": "符号/封装可能需自建（custom）；SDA/SCL 各 100nF 滤波不强制"
+      },
+      "role": "高精度温湿度传感器"
+    },
+    {
+      "id": "header-1x4-2p54",
+      "category": "connector",
+      "mpn": "2.54-1x4P",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Connector_Generic:Conn_01x04_Pin",
+      "kicad_footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+      "key_specs": {
+        "pitch": "2.54mm",
+        "current": "3A/pin",
+        "design_note": "UART0 调试口（3V3/TX/RX/GND）或 I2C 扩展口"
+      },
+      "role": "调试/扩展排针"
+    },
+    {
+      "id": "header-1x2-2p54",
+      "category": "connector",
+      "mpn": "2.54-1x2P",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Connector_Generic:Conn_01x02_Pin",
+      "kicad_footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "key_specs": {
+        "pitch": "2.54mm",
+        "current": "3A/pin",
+        "design_note": "外部 5V/3V3 供电输入或电源测量点"
+      },
+      "role": "电源排针"
+    },
+    {
+      "id": "conn-jst-sh-4p",
+      "category": "connector",
+      "mpn": "SM04B-SRSS-TB",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Connector:Conn_01x04",
+      "kicad_footprint": "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
+      "key_specs": {
+        "pitch": "1.0mm",
+        "current": "1A/pin",
+        "design_note": "Qwiic/Stemma QT 兼容 I2C 接口（3V3/GND/SDA/SCL）"
+      },
+      "role": "I2C 快速扩展口"
+    },
+    {
+      "id": "test-point-tp",
+      "category": "connector",
+      "mpn": "TP-1.5mm",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Connector:TestPoint",
+      "kicad_footprint": "TestPoint:TestPoint_Pad_1.5x1.5mm",
+      "key_specs": {
+        "size": "1.5mm pad",
+        "design_note": "EN/GPIO0/3V3/5V 测试点，方便飞线与烧录"
+      },
+      "role": "测试点"
+    },
+    {
+      "id": "ferrite-0603-600r",
+      "category": "protection",
+      "mpn": "CBG160808U601T",
+      "lcsc": null,
+      "lcsc_confidence": "unverified",
+      "kicad_symbol": "Device:FerriteBead",
+      "kicad_footprint": "Inductor_SMD:L_0603_1608Metric",
+      "key_specs": {
+        "impedance": "600Ω@100MHz",
+        "rated_current": "500mA",
+        "design_note": "模组 3V3 供电滤波（可选，配合 π 型滤波）"
+      },
+      "role": "电源滤波磁珠（可选）"
+    }
+  ]
+}

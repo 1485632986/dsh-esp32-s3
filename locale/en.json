@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ESP32-S3 dev board toolkit",
+    "description": "Local, offline toolkit for building ESP32-S3 development boards on top of the LuYanFCP/dsh-kicad base plugin. Surfaces: /esp32s3-doctor command (or the esp32s3_check_env tool) returns a structured JSON environment report — dsh-kicad base status, Python/uv/esptool/PlatformIO or ESP-IDF, and PyPI/npm/Espressif mirror connectivity, each missing item with fix commands for the current OS only; esp32s3_query_whitelist searches the curated offline parts list (JLC basic modules, USB-C, LDO/Buck, ESD, 0603 R/C, WS2812B, I2C sensors) by category and keyword with LCSC confidence flags; esp32s3_init_workspace scaffolds a clean KiCad project (JLC 2-layer DFM rules, design-checks.json assertions verified by the dsh-kicad base, esp32s3-board.json GPIO ledger) without overwriting anything. Limitations: strictly local and read-mostly — it never installs tools, never modifies your system, never overwrites or deletes project files, and never writes KiCad content itself; all KiCad reading/writing and ERC/DRC belong to the dsh-kicad base. Turning the plugin off removes the doctor command, the tools and the esp32s3-hardware-design skill."
+  }
+}

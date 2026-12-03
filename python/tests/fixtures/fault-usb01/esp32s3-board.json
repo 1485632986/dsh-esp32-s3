@@ -1,0 +1,5 @@
+{
+  "schema": "esp32s3-board/1",
+  "boardName": "fixture-fault-usb01",
+  "module": { "variant": "N16R8", "mpn": "ESP32-S3-WROOM-1-N16R8", "psramType": "octal" }
+}

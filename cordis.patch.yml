@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-esp32-s3
+      name: 'dsh-esp32-s3'
+      config: {}

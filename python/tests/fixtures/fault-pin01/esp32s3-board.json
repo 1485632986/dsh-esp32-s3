@@ -1,0 +1,14 @@
+{
+  "schema": "esp32s3-board/1",
+  "boardName": "fixture-fault-pin01",
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "generatedBy": "dsh-esp32-s3/tests",
+  "module": {
+    "variant": "N16R8",
+    "mpn": "ESP32-S3-WROOM-1-N16R8",
+    "package": "ESP32-S3-WROOM-1",
+    "flash": "16MB",
+    "psram": "8MB octal",
+    "psramType": "octal"
+  }
+}

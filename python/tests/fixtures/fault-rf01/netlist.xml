@@ -1,0 +1,62 @@
+<export version="E">
+  <components>
+    <comp ref="U1"><value>ESP32-S3-WROOM-1-N16R8</value><footprint>RF_Module:ESP32-S3-WROOM-1</footprint></comp>
+    <comp ref="J1"><value>TYPE-C-31-M-12</value><footprint>Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12</footprint></comp>
+    <comp ref="U2"><value>AP2112K-3.3</value><footprint>Package_TO_SOT_SMD:SOT-23-5</footprint></comp>
+    <comp ref="R_CC1"><value>5.1k</value><footprint>Resistor_SMD:R_0603_1608Metric</footprint></comp>
+    <comp ref="R_CC2"><value>5.1k</value><footprint>Resistor_SMD:R_0603_1608Metric</footprint></comp>
+    <comp ref="R_EN"><value>10k</value><footprint>Resistor_SMD:R_0603_1608Metric</footprint></comp>
+    <comp ref="C_EN"><value>1uF</value><footprint>Capacitor_SMD:C_0603_1608Metric</footprint></comp>
+    <comp ref="SW1"><value>SW_Push</value><footprint>Button_Switch_SMD:SW_SPST_TL3342</footprint></comp>
+  </components>
+  <nets>
+    <net code="1" name="3V3">
+      <node ref="U1" pin="2" pinfunction="3V3"/>
+      <node ref="U2" pin="5" pinfunction="VOUT"/>
+      <node ref="R_EN" pin="1"/>
+    </net>
+    <net code="2" name="GND">
+      <node ref="U1" pin="1" pinfunction="GND"/>
+      <node ref="U2" pin="2" pinfunction="GND"/>
+      <node ref="J1" pin="A1" pinfunction="GND"/>
+      <node ref="R_CC1" pin="2"/>
+      <node ref="R_CC2" pin="2"/>
+      <node ref="C_EN" pin="2"/>
+      <node ref="SW1" pin="2"/>
+    </net>
+    <net code="3" name="VBUS">
+      <node ref="J1" pin="A4" pinfunction="VBUS"/>
+      <node ref="U2" pin="1" pinfunction="VIN"/>
+    </net>
+    <net code="4" name="CC1">
+      <node ref="J1" pin="A5" pinfunction="CC1"/>
+      <node ref="R_CC1" pin="1"/>
+    </net>
+    <net code="5" name="CC2">
+      <node ref="J1" pin="B5" pinfunction="CC2"/>
+      <node ref="R_CC2" pin="1"/>
+    </net>
+    <net code="6" name="USB_D-">
+      <node ref="U1" pin="13" pinfunction="GPIO19"/>
+      <node ref="J1" pin="A6" pinfunction="DN1"/>
+      <node ref="J1" pin="B6" pinfunction="DN2"/>
+    </net>
+    <net code="7" name="USB_D+">
+      <node ref="U1" pin="14" pinfunction="GPIO20"/>
+      <node ref="J1" pin="A7" pinfunction="DP1"/>
+      <node ref="J1" pin="B7" pinfunction="DP2"/>
+    </net>
+    <net code="8" name="EN">
+      <node ref="U1" pin="3" pinfunction="EN"/>
+      <node ref="R_EN" pin="2"/>
+      <node ref="C_EN" pin="1"/>
+    </net>
+    <net code="9" name="IO0">
+      <node ref="U1" pin="4" pinfunction="GPIO0"/>
+      <node ref="SW1" pin="1"/>
+    </net>
+    <net code="14" name="NC35">
+      <node ref="U1" pin="33" pinfunction="GPIO35"/>
+    </net>
+  </nets>
+</export>
