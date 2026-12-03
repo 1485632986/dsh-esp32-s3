@@ -10,6 +10,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { createDshAdapter } from './dsh.js'
 import { registerEnvDoctor } from './plugins/env-doctor.js'
+import { registerEnvSetup } from './plugins/env-setup.js'
 import { registerAssets } from './plugins/assets.js'
 import { registerInitWorkspace } from './plugins/init-workspace.js'
 import { registerS3Sidecar } from './plugins/s3-sidecar.js'
@@ -30,6 +31,7 @@ export const inject = ['tools', 'commands', 'skills']
 export function apply(ctx: Context): void {
   const adapter = createDshAdapter(ctx)
   registerEnvDoctor(ctx, adapter)
+  registerEnvSetup(ctx, adapter)
   registerAssets(ctx, adapter)
   registerInitWorkspace(ctx, adapter)
   registerS3Sidecar(ctx, adapter)

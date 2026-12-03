@@ -39,7 +39,12 @@ class Node:
 
     @property
     def pin_norm(self) -> str:
-        return normalize_pinfunction(self.pinfunction)
+        raw = self.pinfunction or ""
+        # KiCad 10 kicadxml exports pinfunction as "<name>_<pin number>"
+        # (uniquified, e.g. "IO0_27", "CC1_A5", "GND_40"); strip the suffix.
+        if self.pin and raw.upper().endswith(f"_{self.pin}".upper()):
+            raw = raw[: -(len(self.pin) + 1)]
+        return normalize_pinfunction(raw)
 
 
 @dataclass
@@ -72,6 +77,12 @@ class Netlist:
 
 def normalize_pinfunction(raw: str) -> str:
     """Normalize pin-function spellings: 'IO 19', 'gpio19', 'GPIO_19' -> 'GPIO19'."""
+    upper = (raw or "").upper()
+    # The ESP32-S3 symbol names GPIO19/GPIO20 as USB_D-/USB_D+.
+    if "USB" in upper and "D-" in upper:
+        return "GPIO19"
+    if "USB" in upper and "D+" in upper:
+        return "GPIO20"
     cleaned = re.sub(r"[^A-Za-z0-9]", "", raw or "").upper()
     match = re.fullmatch(r"(?:GPIO|IO)(\d+)", cleaned)
     if match:
@@ -136,12 +147,25 @@ def find_kicad_cli() -> Optional[str]:
     return None
 
 
-def load_netlist(project_dir: Path) -> "tuple[Netlist, str]":
+def load_netlist(project_dir: Path, configured: Optional[str] = None) -> "tuple[Netlist, str]":
     """Load the project netlist.
 
-    Reuses an existing export (`netlist.xml`) when present, otherwise exports
-    one with the local `kicad-cli`. Returns the netlist and its source label.
+    When `configured` is set (the optional `netlist` field of
+    `esp32s3-board.json`, absolute or project-relative) that file is used
+    as-is. Otherwise reuses an existing export (`netlist.xml`) when present,
+    then falls back to exporting one with the local `kicad-cli`. Returns the
+    netlist and its source label.
     """
+    if configured:
+        candidate = Path(configured)
+        if not candidate.is_absolute():
+            candidate = project_dir / candidate
+        if not candidate.exists():
+            raise FileNotFoundError(
+                f'configured netlist not found: {candidate} (esp32s3-board.json "netlist")'
+            )
+        return parse_netlist_xml(candidate), f"configured netlist {configured}"
+
     for name in EXISTING_NETLIST_NAMES:
         candidate = project_dir / name
         if candidate.exists():

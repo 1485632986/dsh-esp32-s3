@@ -268,7 +268,7 @@ def _usb_mapping_issues(netlist: Netlist) -> List[Issue]:
     for node in netlist.nets_of_component(usb.ref):
         for child in node.nodes:
             if child.ref == usb.ref:
-                role = classify_usb_pin(child.pinfunction)
+                role = classify_usb_pin(child.pin_norm)
                 if role in pins:
                     pins[role].append((child.pinfunction, node))
 
@@ -316,7 +316,7 @@ def rule_usb02(netlist: Netlist, meta: BoardMeta) -> List[Issue]:
     for net in netlist.nets_of_component(usb.ref):
         for node in net.nodes:
             if node.ref == usb.ref:
-                role = classify_usb_pin(node.pinfunction)
+                role = classify_usb_pin(node.pin_norm)
                 if role in ("CC1", "CC2"):
                     cc_nets[role] = net
 

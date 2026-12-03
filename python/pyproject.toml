@@ -6,6 +6,11 @@ readme = "README.md"
 requires-python = ">=3.9"
 dependencies = []
 
+[project.optional-dependencies]
+# Toolchain for /esp32s3-setup: installed into the plugin-private
+# python/.venv only — never into the user's global Python environment.
+toolchain = ["esptool>=4.7", "platformio>=6.1"]
+
 [project.scripts]
 s3-checker = "s3_checker.cli:main"
 

@@ -11,11 +11,12 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Context } from '@deepseek-ai/cordis'
 import type { DshAdapter } from '../dsh.js'
+import { pluginRoot, venvExecutable } from './env-paths.js'
 
 const SPAWN_TIMEOUT_MS = 120_000
 
@@ -56,9 +57,16 @@ function quoteArg(arg: string): string {
  */
 function runSidecar(mode: 'check' | 'firmware', projectDir: string): SidecarOutcome {
   const pythonDir = sidecarDir()
+  const tmpRoot = path.join(pluginRoot(), '.tmp')
+  const pioCoreDir = path.join(pluginRoot(), '.platformio')
+  mkdirSync(tmpRoot, { recursive: true })
   const args = ['-m', 's3_checker.cli', '--mode', mode, '--project', projectDir, '--format', 'json']
   const pythonArgs = args.map(quoteArg).join(' ')
+  // The plugin-private .venv interpreter (created by /esp32s3-setup) always
+  // wins over the global interpreters; the runner label records the origin.
+  const bundledPython = venvExecutable('python')
   const attempts: Array<{ label: string; command: string }> = [
+    ...(existsSync(bundledPython) ? [{ label: 'bundled-venv', command: `${quoteArg(bundledPython)} ${pythonArgs}` }] : []),
     { label: 'python', command: `python ${pythonArgs}` },
     { label: 'python3', command: `python3 ${pythonArgs}` },
     {
@@ -80,6 +88,17 @@ function runSidecar(mode: 'check' | 'firmware', projectDir: string): SidecarOutc
       env: {
         ...process.env,
         PYTHONPATH: pythonDir + (process.env.PYTHONPATH ? path.delimiter + process.env.PYTHONPATH : ''),
+        // Pin the child's stdio encoding: on zh-CN Windows the default ANSI
+        // codepage (cp936) garbles Chinese JSON decoded as UTF-8 upstream.
+        PYTHONIOENCODING: 'utf-8',
+        PYTHONUTF8: '1',
+        // Same confinement as env-setup: plugin-local temp and PlatformIO core
+        // dir (user-profile folder protection blocks ~/.platformio / %TEMP%).
+        TMPDIR: tmpRoot,
+        TEMP: tmpRoot,
+        TMP: tmpRoot,
+        PLATFORMIO_CORE_DIR: pioCoreDir,
+        PLATFORMIO_SETTING_ENABLE_TELEMETRY: 'No',
       },
     })
     const stdout = (result.stdout ?? '').trim()

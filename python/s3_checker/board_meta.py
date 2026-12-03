@@ -20,6 +20,9 @@ class BoardMeta:
     module_mpn: str
     octal_psram: bool
     antenna_keepout: Optional[Tuple[float, float, float, float]]
+    #: Optional custom netlist path from the `netlist` field of
+    #: `esp32s3-board.json` (absolute, or relative to the project dir).
+    netlist_path: Optional[str] = None
 
 
 def _parse_keepout(raw: object) -> Optional[Tuple[float, float, float, float]]:
@@ -44,10 +47,12 @@ def load_board_meta(project_dir: Path) -> BoardMeta:
     module = data.get("module") or {}
     variant = str(module.get("variant") or "N8R2")
     mpn = str(module.get("mpn") or f"ESP32-S3-WROOM-1-{variant}")
+    netlist = data.get("netlist")
     return BoardMeta(
         board_name=str(data.get("boardName") or project_dir.name),
         module_variant=variant,
         module_mpn=mpn,
         octal_psram=variant in OCTAL_PSRAM_VARIANTS,
         antenna_keepout=_parse_keepout((module or {}).get("antennaKeepout")),
+        netlist_path=str(netlist) if isinstance(netlist, str) and netlist.strip() else None,
     )

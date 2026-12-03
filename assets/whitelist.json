@@ -1,7 +1,7 @@
 {
   "schema": "esp32s3-whitelist/1",
   "updated": "2026-12-03",
-  "notice": "离线精选清单：lcsc 编号为离线索引，必须按 lcsc_confidence 在嘉立创下单前用 MPN 核对（medium 必核，low 强烈建议核对）。kicad_symbol/kicad_footprint 为 KiCad 8 官方库命名；custom 表示需自建或由 dsh-kicad 底座提供。",
+  "notice": "离线精选清单：lcsc 编号为离线索引，必须按 lcsc_confidence 在嘉立创下单前用 MPN 核对（medium 必核，low 强烈建议核对）。kicad_symbol/kicad_footprint 为 KiCad 10 官方库命名（已于 KiCad 10.0.8 校验）；custom 表示官方库无此符号、需自建或由 dsh-kicad 底座提供。",
   "components": [
     {
       "id": "esp32s3-wroom-1-n8r2",
@@ -76,7 +76,7 @@
       "mpn": "SY8089AAAC",
       "lcsc": null,
       "lcsc_confidence": "unverified",
-      "kicad_symbol": "Regulator_Switching:SY8089",
+      "kicad_symbol": "custom",
       "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-5",
       "key_specs": {
         "rated_current": "2A",
@@ -440,7 +440,7 @@
       "mpn": "SHT40-AD1B",
       "lcsc": null,
       "lcsc_confidence": "unverified",
-      "kicad_symbol": "Sensor:SHT4x",
+      "kicad_symbol": "Sensor_Humidity:SHT4x",
       "kicad_footprint": "custom:DFN-4-1.5x1.5mm",
       "key_specs": {
         "interface": "I2C（0x44）",
@@ -456,7 +456,7 @@
       "mpn": "2.54-1x4P",
       "lcsc": null,
       "lcsc_confidence": "unverified",
-      "kicad_symbol": "Connector_Generic:Conn_01x04_Pin",
+      "kicad_symbol": "Connector_Generic:Conn_01x04",
       "kicad_footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
       "key_specs": {
         "pitch": "2.54mm",
@@ -471,7 +471,7 @@
       "mpn": "2.54-1x2P",
       "lcsc": null,
       "lcsc_confidence": "unverified",
-      "kicad_symbol": "Connector_Generic:Conn_01x02_Pin",
+      "kicad_symbol": "Connector_Generic:Conn_01x02",
       "kicad_footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
       "key_specs": {
         "pitch": "2.54mm",
@@ -486,7 +486,7 @@
       "mpn": "SM04B-SRSS-TB",
       "lcsc": null,
       "lcsc_confidence": "unverified",
-      "kicad_symbol": "Connector:Conn_01x04",
+      "kicad_symbol": "Connector_Generic:Conn_01x04",
       "kicad_footprint": "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
       "key_specs": {
         "pitch": "1.0mm",

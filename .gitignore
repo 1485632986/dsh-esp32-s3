@@ -21,3 +21,7 @@ Thumbs.db
 # --- 本地探针 / 临时产物 ---
 .probe/
 *.log
+
+# --- PlatformIO 工具链缓存 / 临时目录（本机路径注入产物）---
+.platformio/
+.tmp/

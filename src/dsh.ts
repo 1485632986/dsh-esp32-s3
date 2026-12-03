@@ -111,15 +111,44 @@ export interface DshAdapter {
   hostRows(): string[]
 }
 
-/** Names of a tool listing result, tolerating arrays, maps and plain records. */
-function extractNames(value: unknown, depth = 0): string[] {
+/** Identifier shape accepted as a tool name; rejects prose such as `description`. */
+const TOOL_NAME_SHAPE = /^[a-z0-9_.:-]+$/i
+/** This plugin's own tools are never evidence for the LuYanFCP/dsh-kicad base. */
+const OWN_TOOL_NAME_PREFIX = 'esp32s3_'
+
+/**
+ * Names of a tool listing result, tolerating arrays, maps and plain records.
+ *
+ * Only each definition's top-level identifier fields (`name` / `id`) and map
+ * keys are collected — never arbitrary nested strings — so `description`
+ * prose mentioning "dsh-kicad" cannot leak into the name list. Every candidate
+ * must match the identifier shape, and this plugin's own `esp32s3_*` tools are
+ * excluded: they can never prove the base is active.
+ * @param value - raw listing returned by a tools registry accessor.
+ * @param depth - recursion guard.
+ * @returns filtered candidate tool names (callers dedupe).
+ */
+export function extractNames(value: unknown, depth = 0): string[] {
   if (value == null || depth > 3) return []
-  if (typeof value === 'string') return [value]
+  const accept = (raw: string): string | undefined => {
+    const name = raw.trim()
+    if (!TOOL_NAME_SHAPE.test(name)) return undefined
+    if (name.toLowerCase().startsWith(OWN_TOOL_NAME_PREFIX)) return undefined
+    return name
+  }
+  if (typeof value === 'string') {
+    // Shape tolerance for `string[]` name listings; prose never passes.
+    const name = accept(value)
+    return name ? [name] : []
+  }
   if (Array.isArray(value)) return value.flatMap(item => extractNames(item, depth + 1))
   if (value instanceof Map) {
     const names: string[] = []
     for (const [key, item] of value) {
-      if (typeof key === 'string') names.push(key)
+      if (typeof key === 'string') {
+        const name = accept(key)
+        if (name) names.push(name)
+      }
       names.push(...extractNames(item, depth + 1))
     }
     return names
@@ -127,8 +156,22 @@ function extractNames(value: unknown, depth = 0): string[] {
   if (typeof value === 'object') {
     const record = value as Record<string, unknown>
     const names: string[] = []
-    if (typeof record.name === 'string') names.push(record.name)
-    for (const item of Object.values(record)) names.push(...extractNames(item, depth + 1))
+    let isDefinition = false
+    for (const field of ['name', 'id'] as const) {
+      const candidate = record[field]
+      if (typeof candidate === 'string') {
+        const name = accept(candidate)
+        if (name) {
+          names.push(name)
+          isDefinition = true
+        }
+      }
+    }
+    // A definition contributes only its own top-level identifiers; group
+    // containers (no usable name/id) are traversed to reach nested entries.
+    if (!isDefinition) {
+      for (const item of Object.values(record)) names.push(...extractNames(item, depth + 1))
+    }
     return names
   }
   return []
@@ -137,24 +180,33 @@ function extractNames(value: unknown, depth = 0): string[] {
 /**
  * List tool names visible to the live tools registry.
  * @param ctx - registrant context carrying `ctx.tools`.
- * @returns the discovered names plus a probe note (never throws).
+ * @returns the discovered external names, a probe note, and whether any
+ *          enumeration accessor actually ran (never throws).
  */
-function probeRuntimeToolNames(ctx: Context): { names: string[]; detail: string } {
+function probeRuntimeToolNames(ctx: Context): { names: string[]; detail: string; probed: boolean } {
   const tools = (ctx as unknown as { tools?: { definitions?: unknown; schemas?: unknown } }).tools
-  if (!tools) return { names: [], detail: 'ctx.tools is unavailable in this context' }
+  if (!tools) return { names: [], detail: 'ctx.tools is unavailable in this context', probed: false }
   const attempts: string[] = []
+  let anyAccessorRan = false
   for (const accessor of ['definitions', 'schemas'] as const) {
     const fn = (tools as Record<string, unknown>)[accessor]
     if (typeof fn !== 'function') continue
     try {
       const names = extractNames((fn as (scope?: unknown) => unknown).call(tools, undefined))
-      if (names.length > 0) return { names: [...new Set(names)], detail: `${accessor}() listed ${names.length} names` }
-      attempts.push(`${accessor}(): empty`)
+      anyAccessorRan = true
+      if (names.length > 0) {
+        return { names: [...new Set(names)], detail: `${accessor}() listed ${names.length} external tool name(s)`, probed: true }
+      }
+      attempts.push(`${accessor}(): no external tool names`)
     } catch (error) {
       attempts.push(`${accessor}(): ${String(error)}`)
     }
   }
-  return { names: [], detail: attempts.join('; ') || 'no enumeration accessor on ctx.tools' }
+  return {
+    names: [],
+    detail: attempts.join('; ') || 'no enumeration accessor on ctx.tools',
+    probed: anyAccessorRan,
+  }
 }
 
 /**
@@ -173,12 +225,17 @@ function probeCordisRows(ctx: Context): { names: string[]; detail: string } {
     }
     const names: string[] = []
     if (source) {
+      let scanned = 0
       for (const entry of source) {
         const key: unknown = Array.isArray(entry) ? entry[0] : entry
         const holder = key as { fiber?: { name?: unknown }; runtime?: { name?: unknown }; name?: unknown }
         const name = holder?.fiber?.name ?? holder?.runtime?.name ?? holder?.name
         if (typeof name === 'string') names.push(name)
-        if (names.length >= 200) break
+        // Safety cap on ITERATIONS only — never truncate the collected tail:
+        // freshly installed bundles append their rows at the END of the
+        // registry, and a name-count cutoff made them invisible.
+        scanned += 1
+        if (scanned >= 5000) break
       }
     }
     return {
@@ -221,10 +278,13 @@ export function createDshAdapter(ctx: Context): DshAdapter {
       const kicadTools = tools.names.filter(name => /kicad/i.test(name))
       evidence.push({
         source: 'runtime-tools',
-        positive: kicadTools.length > 0 ? true : tools.names.length > 0 ? false : null,
+        positive: kicadTools.length > 0 ? true : tools.probed ? false : null,
+        // Only matching tool NAMES are listed — never description prose.
         detail: kicadTools.length > 0
           ? `tools matching /kicad/i: ${kicadTools.join(', ')}`
-          : `no registered tool name matches /kicad/i (${tools.detail})`,
+          : tools.probed
+            ? `no external tool name matches /kicad/i (${tools.detail})`
+            : `runtime tool registry not probed (${tools.detail})`,
       })
       const rows = probeCordisRows(ctx)
       const kicadRows = rows.names.filter(name => /kicad/i.test(name))

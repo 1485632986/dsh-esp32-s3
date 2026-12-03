@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from .board_meta import load_board_meta
@@ -20,7 +21,22 @@ from .pcb import load_board
 from .rules import run_checks
 
 
+def _force_utf8_stdio() -> None:
+    """Best-effort UTF-8 stdio so Chinese JSON survives zh-CN Windows pipes.
+
+    Python falls back to the ANSI codepage (e.g. cp936) when stdout is a pipe,
+    while the Node sidecar decodes our output as UTF-8. `reconfigure` is
+    missing on wrapped streams (e.g. test capture), hence the guarded call.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv=None) -> int:
+    _force_utf8_stdio()
     parser = argparse.ArgumentParser(prog="s3-checker", description="ESP32-S3 fatal checks + bringup firmware")
     parser.add_argument("--mode", choices=["check", "firmware"], required=True)
     parser.add_argument("--project", required=True, help="project directory containing esp32s3-board.json")
@@ -32,7 +48,7 @@ def main(argv=None) -> int:
         if not project.is_dir():
             raise FileNotFoundError(f"project directory not found: {project}")
         meta = load_board_meta(project)
-        netlist, netlist_source = load_netlist(project)
+        netlist, netlist_source = load_netlist(project, meta.netlist_path)
 
         if args.mode == "check":
             pcb_files = sorted(project.glob("*.kicad_pcb"))

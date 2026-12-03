@@ -12,11 +12,12 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import type { DshAdapter } from '../dsh.js'
+import { originOf, pluginRoot, resolveTool, venvExecutable } from './env-paths.js'
 
 // ---------------------------------------------------------------------------
 // Report types (structured JSON contract of the doctor)
@@ -164,9 +165,25 @@ function probe(argv: string[]): ProbeOutcome {
     // command line there to avoid Node's shell+args concatenation warning.
     const windows = process.platform === 'win32'
     const commandLine = argv.map(part => (/\s/.test(part) ? `"${part}"` : part)).join(' ')
+    // Pin Python stdio encoding for child probes (sidecar/doctor.py, python
+    // introspection): zh-CN Windows defaults to cp936 and garbles UTF-8 JSON.
+    // Same child env as env-setup: UTF-8 output, plugin-local temp and
+    // PlatformIO core dir (user-profile folder protection blocks ~/.platformio).
+    const tmpRoot = path.join(pluginRoot(), '.tmp')
+    mkdirSync(tmpRoot, { recursive: true })
+    const env = {
+      ...process.env,
+      PYTHONIOENCODING: 'utf-8',
+      PYTHONUTF8: '1',
+      TMPDIR: tmpRoot,
+      TEMP: tmpRoot,
+      TMP: tmpRoot,
+      PLATFORMIO_CORE_DIR: path.join(pluginRoot(), '.platformio'),
+      PLATFORMIO_SETTING_ENABLE_TELEMETRY: 'No',
+    }
     const result = windows
-      ? spawnSync(commandLine, { encoding: 'utf8', timeout: SPAWN_TIMEOUT_MS, shell: true, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-      : spawnSync(argv[0], argv.slice(1), { encoding: 'utf8', timeout: SPAWN_TIMEOUT_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      ? spawnSync(commandLine, { encoding: 'utf8', timeout: SPAWN_TIMEOUT_MS, shell: true, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env })
+      : spawnSync(argv[0], argv.slice(1), { encoding: 'utf8', timeout: SPAWN_TIMEOUT_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env })
     const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim()
     return { ok: result.status === 0 && result.error === undefined, output }
   } catch (error) {
@@ -232,17 +249,58 @@ export function collectStandaloneBaseEvidence(): BaseEvidence[] {
  * @param evidence - rows from the runtime adapter and standalone probes.
  * @returns the structured base status with exact guidance when missing.
  */
-function buildBaseReport(evidence: BaseEvidence[]): BaseReport {
-  const detected = evidence.some(row =>
+export function buildBaseReport(evidence: BaseEvidence[]): BaseReport {
+  const registryRow = evidence.find(row => row.source === 'cordis-registry')
+  const runtimeRow = evidence.find(row => row.source === 'runtime-tools')
+  const registryState = registryRow?.positive ?? null
+  const runtimeState = runtimeRow?.positive ?? null
+
+  // Contradiction between the two primary probes: one reports a kicad surface
+  // while the other explicitly reports none.
+  const contradiction =
+    (registryState === true && runtimeState === false) ||
+    (registryState === false && runtimeState === true)
+
+  // A successful cordis-registry enumeration with no kicad row is the
+  // authoritative verdict: the base cannot be active, and a single
+  // runtime-tools hit must never override it.
+  const registryNegated = registryState === false
+
+  const anyPositive = evidence.some(row =>
     (row.source === 'runtime-tools' || row.source === 'cordis-registry') && row.positive === true)
+  const detected = anyPositive && !registryNegated && !contradiction
+
   const installedHint = evidence.some(row => row.source === 'profile-packages' && row.positive === true)
   if (detected) {
     return { status: 'ready', detected: true, evidence }
   }
+
+  // Annotate the conflicting rows so the report explains the downgrade.
+  let annotated = evidence
+  if (contradiction) {
+    const reason = 'runtime-tools 与 cordis-registry 判定矛盾（一方阳性、另一方阴性），按保守规则强制 missing_base'
+    annotated = evidence.map(row => {
+      const other = row.source === 'runtime-tools'
+        ? registryState
+        : row.source === 'cordis-registry'
+          ? runtimeState
+          : null
+      return row.positive === true && other === false
+        ? { ...row, detail: `${row.detail}；⚠ ${reason}` }
+        : row
+    })
+  }
+
   const profileName = process.env.DSH_PROFILE
   const noteParts = [
     '底座未检测到激活：请执行第一条命令安装 dsh-kicad 底座，然后在输入框运行 /kicad-install 完成 KiCad 安装。',
   ]
+  if (contradiction) {
+    noteParts.unshift('检测证据存在矛盾（runtime-tools 与 cordis-registry 判定不一致），已强制按 missing_base 处理。')
+  }
+  if (registryNegated) {
+    noteParts.push('cordis-registry 枚举成功但无任何 kicad 条目，此为权威判定。')
+  }
   if (profileName && profileName !== 'web') {
     noteParts.push(`本机当前 profile 为 "${profileName}"，如命令无效请把 --profile web 替换为 --profile ${profileName}。`)
   }
@@ -253,7 +311,7 @@ function buildBaseReport(evidence: BaseEvidence[]): BaseReport {
   return {
     status: 'missing_base',
     detected: false,
-    evidence,
+    evidence: annotated,
     guidance: {
       install: [DSH_KICAD_INSTALL, KICAD_INSTALL_COMMAND],
       note: noteParts.join(' '),
@@ -289,7 +347,7 @@ function esptoolFix(family: OsFamily, pythonPrefix: string[]): Fix {
   const python = pythonPrefix.length > 0 ? pythonPrefix.join(' ') : family === 'windows' ? 'python' : 'python3'
   return {
     commands: [`${python} -m pip install -U esptool`],
-    note: '需要先安装 Python（见 python 检查项）；也可用 `uv tool install esptool`。',
+    note: '推荐直接执行 /esp32s3-setup 一键补齐（esptool 装入插件私有 python/.venv，不污染全局环境）；手动安装也可用 `uv tool install esptool`。',
   }
 }
 
@@ -300,7 +358,7 @@ function frameworkFix(family: OsFamily, pythonPrefix: string[]): Fix {
     alternative: family === 'windows'
       ? ['git clone -b v5.3 --recursive https://github.com/espressif/esp-idf.git', 'cd esp-idf && install.bat esp32s3']
       : ['git clone -b v5.3 --recursive https://github.com/espressif/esp-idf.git', 'cd esp-idf && ./install.sh esp32s3'],
-    note: 'PlatformIO 与 ESP-IDF 任选其一；alternative 列出 ESP-IDF 安装命令。',
+    note: '推荐直接执行 /esp32s3-setup 一键补齐（PlatformIO 装入插件私有 python/.venv）；PlatformIO 与 ESP-IDF 任选其一，alternative 为 ESP-IDF 手动命令。',
   }
 }
 
@@ -356,6 +414,16 @@ function findCli(candidates: string[][]): FoundCli | null {
 }
 
 /**
+ * Human-readable probe hit including its bundled/global origin label.
+ * @param found - matched CLI from `findCli`.
+ * @returns `via ... (bundled: 插件私有 .venv)` or `via ... (global)`.
+ */
+function viaDetail(found: FoundCli): string {
+  const origin = originOf(found.prefix[0] ?? '')
+  return `via \`${found.prefix.join(' ')}\` (${origin === 'bundled' ? 'bundled: 插件私有 .venv' : 'global'})`
+}
+
+/**
  * Run the bundled read-only Python sidecar for Python-side facts.
  * @param pythonPrefix - argv prefix of the discovered Python interpreter.
  * @returns a check row; `error` only when the sidecar itself misbehaves.
@@ -386,31 +454,44 @@ function runPythonSidecar(pythonPrefix: string[]): CheckResult {
  */
 function collectEnvironmentChecks(family: OsFamily): CheckResult[] {
   const checks: CheckResult[] = []
-  const pythonCandidates = family === 'windows'
-    ? [['python', '--version'], ['py', '-3', '--version']]
-    : [['python3', '--version'], ['python', '--version']]
+  // The plugin-private python/.venv (created by /esp32s3-setup) always wins
+  // over the global PATH; every hit is labeled bundled/global in the report.
+  const bundledPython = venvExecutable('python')
+  const pythonCandidates = [
+    ...(existsSync(bundledPython) ? [[bundledPython, '--version']] : []),
+    ...(family === 'windows'
+      ? [['python', '--version'], ['py', '-3', '--version']]
+      : [['python3', '--version'], ['python', '--version']]),
+  ]
   const python = findCli(pythonCandidates)
   const pythonPrefix = python ? python.prefix : []
   checks.push(python
-    ? { id: 'python', label: 'Python interpreter', status: 'ok', version: python.version, detail: `via \`${python.prefix.join(' ')}\`` }
+    ? { id: 'python', label: 'Python interpreter', status: 'ok', version: python.version, detail: viaDetail(python) }
     : { id: 'python', label: 'Python interpreter', status: 'missing', detail: 'no python/python3/py launcher found', fix: pythonFix(family) })
 
-  const uv = findCli([['uv', '--version']])
+  // Same lookup as env-setup (venv > PATH > ~/.local/bin) so the doctor never
+  // reports "uv missing" while the setup toolchain can already use it.
+  const uvCommand = resolveTool('uv', { env: process.env })?.command ?? 'uv'
+  const uv = findCli([[uvCommand, '--version']])
   checks.push(uv
     ? { id: 'uv', label: 'uv package/tool manager', status: 'ok', version: uv.version, detail: `via \`${uv.prefix.join(' ')}\`` }
     : { id: 'uv', label: 'uv package/tool manager', status: 'missing', detail: 'uv not found on PATH', fix: uvFix(family) })
 
+  const bundledEsptool = venvExecutable('esptool')
   const esptool = findCli([
+    ...(existsSync(bundledEsptool) ? [[bundledEsptool, 'version']] : []),
     ['esptool', 'version'],
     ['esptool', '--version'],
     ['esptool.py', 'version'],
     [...pythonPrefix, '-m', 'esptool', 'version'],
   ].filter(argv => argv.length > 1))
   checks.push(esptool
-    ? { id: 'esptool', label: 'esptool (flash/write tool)', status: 'ok', version: esptool.version, detail: `via \`${esptool.prefix.join(' ')}\`` }
-    : { id: 'esptool', label: 'esptool (flash/write tool)', status: 'missing', detail: 'esptool not found on PATH', fix: esptoolFix(family, pythonPrefix) })
+    ? { id: 'esptool', label: 'esptool (flash/write tool)', status: 'ok', version: esptool.version, detail: viaDetail(esptool) }
+    : { id: 'esptool', label: 'esptool (flash/write tool)', status: 'missing', detail: 'esptool not found (private .venv or PATH)', fix: esptoolFix(family, pythonPrefix) })
 
+  const bundledPio = venvExecutable('pio')
   const pio = findCli([
+    ...(existsSync(bundledPio) ? [[bundledPio, '--version']] : []),
     ['pio', '--version'],
     ['platformio', '--version'],
     [...pythonPrefix, '-m', 'platformio', '--version'],
@@ -425,7 +506,7 @@ function collectEnvironmentChecks(family: OsFamily): CheckResult[] {
         status: 'ok',
         version: pio?.version ?? idf?.version,
         detail: pio
-          ? `PlatformIO via \`${pio.prefix.join(' ')}\``
+          ? `PlatformIO ${viaDetail(pio)}`
           : idf
             ? `ESP-IDF via \`idf.py\`: ${idf.version}`
             : `ESP-IDF via IDF_PATH=${idfPath}`,
@@ -527,8 +608,12 @@ export async function runEnvDoctor(options: RunOptions = {}): Promise<DoctorRepo
       : 'degraded'
 
   const actions: ActionItem[] = []
-  if (base.guidance) {
-    actions.push({ id: 'install-dsh-kicad', reason: 'dsh-kicad base not detected as activated', commands: base.guidance.install })
+  if (base.status === 'missing_base') {
+    actions.push({
+      id: 'install-dsh-kicad',
+      reason: 'dsh-kicad base not detected as activated',
+      commands: base.guidance?.install ?? [DSH_KICAD_INSTALL, KICAD_INSTALL_COMMAND],
+    })
   }
   for (const check of environment) {
     if (check.status === 'ok' || !check.fix) continue
