@@ -1,6 +1,6 @@
 {
   "name": "dsh-esp32-s3",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Lightweight ESP32-S3 development-board assistant for DeepSeek Harness: env doctor tool/command, Python sidecar, and an embedded hardware skill on top of the LuYanFCP/dsh-kicad base. No frontend UI.",
   "type": "module",
