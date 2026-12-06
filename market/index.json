@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "title": {
+    "en": "ESP32-S3 dev board toolkit",
+    "zh": "ESP32-S3 开发板工具集"
+  },
+  "description": {
+    "en": "Index source of the dsh-esp32-s3 plugin for DeepSeek Harness.",
+    "zh": "dsh-esp32-s3 的 DeepSeek Harness 插件索引源。"
+  },
+  "metadata": {
+    "categories": {
+      "hardware": {
+        "title": {
+          "en": "Hardware design",
+          "zh": "硬件设计"
+        }
+      }
+    },
+    "labels": {
+      "esp32": {
+        "title": {
+          "en": "ESP32",
+          "zh": "ESP32"
+        }
+      },
+      "kicad": {
+        "title": {
+          "en": "KiCad",
+          "zh": "KiCad"
+        }
+      },
+      "offline": {
+        "title": {
+          "en": "Fully offline",
+          "zh": "完全离线"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-esp32-s3",
+      "title": {
+        "en": "ESP32-S3 dev board toolkit",
+        "zh": "ESP32-S3 开发板工具集"
+      },
+      "description": {
+        "en": "Offline ESP32-S3 development-board design assistant on the dsh-kicad base: environment doctor, one-shot setup, 33-part whitelist, KiCad scaffold, five fatal design rules, and bring-up firmware.",
+        "zh": "基于 dsh-kicad 底座的 ESP32-S3 开发板本地离线设计助手：环境体检、一键环境预备、33 颗精选器件白名单、KiCad 工程骨架、五条致命规则校验与上电自检固件。"
+      },
+      "icon": "icons/esp32-s3.svg",
+      "author": "1485632986",
+      "homepage": "https://github.com/1485632986/dsh-esp32-s3#readme",
+      "repository": {
+        "url": "https://github.com/1485632986/dsh-esp32-s3"
+      },
+      "metadata": {
+        "category": "hardware",
+        "labels": [
+          "esp32",
+          "kicad",
+          "offline"
+        ],
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "esp32",
+          "esp32-s3",
+          "kicad",
+          "hardware-design",
+          "pcb",
+          "firmware",
+          "cordis"
+        ]
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796526609,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/1485632986/dsh-esp32-s3",
+            "commit": "4ba42dc44d5f7514defc0e57001d88cefe0f675b"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
+        }
+      ]
+    }
+  ]
+}
