@@ -1,9 +1,33 @@
 {
   "name": "dsh-esp32-s3",
   "version": "1.0.0",
-  "private": true,
   "description": "Lightweight ESP32-S3 development-board assistant for DeepSeek Harness: env doctor tool/command, Python sidecar, and an embedded hardware skill on top of the LuYanFCP/dsh-kicad base. No frontend UI.",
   "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "1485632986",
+    "url": "https://github.com/1485632986"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "esp32",
+    "esp32-s3",
+    "kicad",
+    "hardware-design",
+    "pcb",
+    "firmware",
+    "cordis"
+  ],
+  "homepage": "https://github.com/1485632986/dsh-esp32-s3#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1485632986/dsh-esp32-s3.git"
+  },
+  "bugs": {
+    "url": "https://github.com/1485632986/dsh-esp32-s3/issues"
+  },
   "exports": {
     ".": "./lib/index.js",
     "./locale/*.json": "./locale/*.json",
@@ -18,8 +42,12 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
+    "LICENSE",
     "README.md"
   ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "node --test tests/*.test.mjs",

@@ -68,6 +68,23 @@ dsh-esp32-s3/
 4. **设计**：直接说"基于 ESP32-S3-WROOM-1-N16R8 设计一块 xxx 开发板"，`esp32s3-hardware-design` 技能按状态机推进：
    环境门禁 → 需求/白名单锁定 → 初始化工程 → 原理图双层门禁 → PCB 检查+视觉复核 → 制造文件+固件交付。
 
+### 通过插件市场索引安装（可选，推荐给他人）
+
+DSH 不内置任何索引源：先打开 **Plugins → Experimental plugins → Custom plugin indexes**，再到 **Discover → Add index source** 添加本仓库的格式 1 索引：
+
+```text
+https://fastly.jsdelivr.net/gh/1485632986/dsh-esp32-s3@main/market/index.json
+```
+
+备用镜像（`cdn.jsdelivr.net` / `raw.githubusercontent.com` 在部分网络不可达）：
+
+```text
+https://gcore.jsdelivr.net/gh/1485632986/dsh-esp32-s3@main/market/index.json
+https://testingcf.jsdelivr.net/gh/1485632986/dsh-esp32-s3@main/market/index.json
+```
+
+索引仅收录 Git 源（按 commit 固定，无需 npm 发布），文件见 [`market/index.json`](market/index.json)，维护说明见 [`market/README.md`](market/README.md)。添加后在 **Discover** 搜索 `esp32` 或 `dsh-esp32-s3` 即可安装。
+
 ## 工具参考
 
 ### `esp32s3_check_env` / `/esp32s3-doctor`
@@ -186,4 +203,4 @@ python -m s3_checker.cli --mode firmware --project <dir>
 
 ## License
 
-暂未选择开源许可证（默认保留所有权利）。欢迎 Issue 讨论后补充（建议 MIT）。
+[MIT](LICENSE) © 2026 1485632986
